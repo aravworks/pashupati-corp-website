@@ -1,0 +1,97 @@
+name: Deploy to GCP VM
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-gcp-deploy
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify Production Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run TypeScript check
+        run: npm run typecheck
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Build Next.js bundle
+        run: npm run build
+
+  deploy-gcp:
+    name: Deploy to GCP Compute Engine
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' || vars.GCP_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate GCP deployment secrets
+        env:
+          GCP_VM_HOST: ${{ secrets.GCP_VM_HOST }}
+          GCP_VM_USER: ${{ secrets.GCP_VM_USER }}
+          GCP_VM_SSH_KEY: ${{ secrets.GCP_VM_SSH_KEY }}
+        run: |
+          if [ -z "$GCP_VM_HOST" ] || [ -z "$GCP_VM_USER" ] || [ -z "$GCP_VM_SSH_KEY" ]; then
+            echo "::error::Missing required GCP deployment secrets: GCP_VM_HOST, GCP_VM_USER, or GCP_VM_SSH_KEY. See deploy/README.md."
+            exit 1
+          fi
+
+      - name: Deploy via SSH to GCP VM
+        env:
+          GCP_VM_HOST: ${{ secrets.GCP_VM_HOST }}
+          GCP_VM_USER: ${{ secrets.GCP_VM_USER }}
+          GCP_VM_SSH_KEY: ${{ secrets.GCP_VM_SSH_KEY }}
+          GCP_VM_PORT: ${{ secrets.GCP_VM_PORT || '22' }}
+          GCP_DEPLOY_PATH: ${{ secrets.GCP_DEPLOY_PATH || '/opt/pashupati-corp' }}
+        run: |
+          set -euo pipefail
+          KEY_FILE="$RUNNER_TEMP/gcp_deploy_key"
+          trap 'rm -f "$KEY_FILE"' EXIT
+          printf '%s\n' "$GCP_VM_SSH_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+
+          mkdir -p ~/.ssh
+          ssh-keyscan -p "$GCP_VM_PORT" -H "$GCP_VM_HOST" >> ~/.ssh/known_hosts
+
+          ssh -i "$KEY_FILE" -p "$GCP_VM_PORT" "${GCP_VM_USER}@${GCP_VM_HOST}" "
+            set -euo pipefail
+            cd '${GCP_DEPLOY_PATH}'
+            git fetch origin main
+            git reset --hard origin/main
+            docker compose -f deploy/docker-compose.yml up -d --build --remove-orphans
+            sleep 5
+            curl -fsS http://127.0.0.1:3000/api/health
+          "
+
+          rm -f "$KEY_FILE"
+
+  deploy-not-configured:
+    name: GCP Deployment Pending Configuration
+    needs: verify
+    if: github.event_name != 'workflow_dispatch' && vars.GCP_DEPLOY_ENABLED != 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Print setup instructions
+        run: |
+          echo "Build verified successfully."
+          echo "GCP deployment is currently paused because repository variable GCP_DEPLOY_ENABLED is not set to 'true'."
+          echo "Configure GCP_VM_HOST, GCP_VM_USER, GCP_VM_SSH_KEY secrets and set GCP_DEPLOY_ENABLED=true per deploy/README.md."
