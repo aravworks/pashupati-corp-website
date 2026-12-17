@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #f7f3ea;
+  --color-sand: #e9ddc8;
+  --color-sand-muted: #dfd2bb;
+  --color-charcoal: #262622;
+  --color-brown: #392c25;
+  --color-terracotta: #a6533b;
+  --color-terracotta-hover: #8d422d;
+  --color-olive: #52614a;
+  --color-ink-muted: #5b554e;
+  --color-hairline: rgba(57, 44, 37, 0.16);
+
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #f7f3ea;
+    color: #262622;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #f7f3ea;
+    color: #262622;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-editorial {
+    font-family: var(--font-serif);
+    color: #392c25;
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid #a6533b;
+    outline-offset: 3px;
+  }
+}
+
+/* Subtle paper-grain surface inspired by Indian handloom & archival print */
+.surface-paper {
+  background-color: #f7f3ea;
+  background-image: radial-gradient(rgba(57, 44, 37, 0.04) 0.75px, transparent 0.75px);
+  background-size: 16px 16px;
+}
+
+.surface-sand {
+  background-color: #e9ddc8;
+}
+
+.tabular-nums-b2b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Restrained architectural border motif */
+.motif-rule {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(57, 44, 37, 0.25) 12%,
+    rgba(57, 44, 37, 0.25) 88%,
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
