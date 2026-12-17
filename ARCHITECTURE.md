@@ -171,3 +171,103 @@ When US (or other) retail B2C sales for cleared **Division B (Traditional & Pooj
 - **Checkout, Tax, Shipping Rates & Payments** delegate to **Shopify** (via Shopify Storefront API + hosted Shopify Checkout URL).
 - A product only renders a `"Buy Retail (US)"` action when `b2c_purchasable === true` **AND** `product_market_eligibility` for `US` equals `ELIGIBLE_FOR_B2C` **AND** a valid `shopify_variant_id` exists.
 - Restricted or agricultural items can never enter a B2C cart.
+
+---
+
+## 7. Project Folder Structure
+
+The codebase uses a modular `src/` layout under Next.js App Router so UI components, division-scoped product data, regulatory checklists, database schemas, and GCP deployment files remain strictly separated and maintainable:
+
+```text
+pashupati-corp-website/
+├── README.MD                         # Project Bible (identity, brand, strategy, rules)
+├── ARCHITECTURE.md                   # System architecture, DB schema, GCP & folder layout
+├── package.json                      # Scripts, dependencies (Next.js, React, Zod, Lucide)
+├── tsconfig.json                     # Strict TypeScript config (@/* -> ./src/*)
+├── next.config.ts                    # Next.js config (output: 'standalone' for GCP Docker)
+├── postcss.config.mjs                # Tailwind v4 / PostCSS setup
+├── .env.example                      # Safe placeholder environment variables template
+├── .gitignore                        # Excludes node_modules, .next, .env*, local DB data
+│
+├── docs/                             # Living product, UX & compliance documentation
+│   ├── PAGES_AND_SITEMAP.md          # Complete 15-route + 404 inventory & isolation rules
+│   ├── PRODUCT_DATA_AND_CATALOGUE.md # (Next) SKU schema, pricing updates & sample list
+│   ├── RFQ_AND_WORKFLOWS.md          # (Next) Multi-product RFQ, 70% advance & Incoterms
+│   └── REGULATORY_COMPLIANCE.md      # (Next) US & GCC country verification matrix
+│
+├── deploy/                           # GCP VM deployment & infrastructure configs
+│   ├── Dockerfile                    # Multi-stage Next.js standalone production build
+│   ├── docker-compose.yml            # Next.js app + private PostgreSQL + Caddy/Nginx TLS
+│   └── Caddyfile                     # HTTPS reverse proxy & security headers for pashupaticorp.com
+│
+├── public/                           # Static assets & genuine/placeholder product imagery
+│   └── images/
+│       ├── brand/                    # Geometric emblem & wordmark assets
+│       ├── fmcg/                     # Division A placeholders/verified SKU images
+│       ├── traditional/              # Division B pooja/incense placeholders/images
+│       └── agricultural/             # Division C isolated placeholders
+│
+├── src/
+│   ├── app/                          # Next.js App Router (15 public routes + 404 + API)
+│   │   ├── layout.tsx                # Root layout (Typography, Header, Footer, Metadata)
+│   │   ├── globals.css               # Design tokens (#F7F3EA, #E9DDC8, #392C25, #A6533B, #52614A)
+│   │   ├── page.tsx                  # / — Editorial Homepage
+│   │   ├── not-found.tsx             # Accessible 404 page
+│   │   ├── sitemap.ts                # Dynamic XML sitemap (excludes noindex routes)
+│   │   ├── robots.ts                 # Crawler directives
+│   │   ├── products/
+│   │   │   ├── page.tsx              # /products — Directory (Division C isolated at end)
+│   │   │   ├── fmcg/page.tsx         # /products/fmcg — FMCG & Confectionery
+│   │   │   ├── traditional/page.tsx  # /products/traditional — Pooja & Traditional
+│   │   │   ├── agricultural/page.tsx # /products/agricultural — Under Development (noindex)
+│   │   │   └── [slug]/page.tsx       # /products/[slug] — Dynamic PDP with pricing & RFQ CTA
+│   │   ├── trade/page.tsx            # /trade — Wholesale, Incoterms & 70% Advance policy
+│   │   ├── request-a-quote/page.tsx  # /request-a-quote — Multi-SKU B2B RFQ page
+│   │   ├── markets/
+│   │   │   ├── page.tsx              # /markets — Regional segments overview
+│   │   │   ├── middle-east/page.tsx  # /markets/middle-east — GCC & UAE trade focus
+│   │   │   └── united-states/page.tsx# /markets/united-states — US Pooja & future B2C preview
+│   │   ├── about/page.tsx            # /about — Story placeholder + 4 registration placeholders
+│   │   ├── contact/page.tsx          # /contact — Verified email, phone/WhatsApp & inquiry info
+│   │   ├── privacy/page.tsx          # /privacy — Privacy Policy template
+│   │   ├── terms/page.tsx            # /terms — Terms of Trade template
+│   │   └── api/
+│   │       ├── health/route.ts       # GCP container healthcheck endpoint
+│   │       └── rfq/route.ts          # Validated RFQ POST endpoint + rate limiter
+│   │
+│   ├── components/                   # Reusable, domain-organized React components
+│   │   ├── ui/                       # Base design primitives (Button, Badge, Section, Container)
+│   │   ├── layout/                   # SiteHeader, MobileDrawer, SiteFooter, BrandMark
+│   │   ├── home/                     # HeroEditorial, DivisionPathways, TradeProcess, MarketCards
+│   │   ├── products/                 # ProductCard, DivisionFilter, PriceTagB2B, EligibilityPanel
+│   │   └── rfq/                      # RfqForm, RfqLineItems, PaymentTermsField
+│   │
+│   ├── data/                         # Versioned seed & placeholder catalogue/site config
+│   │   ├── site-config.ts            # Verified contact info, 4 reg placeholders, 600-char story
+│   │   └── sample-products.ts        # Clearly flagged sample SKUs & indicative B2B pricing
+│   │
+│   ├── db/                           # PostgreSQL schema & migrations (Drizzle / SQL)
+│   │   ├── schema.ts                 # Tables: products, product_pricing, eligibility, rfqs
+│   │   └── index.ts                  # Server-only DB pool singleton
+│   │
+│   ├── lib/                          # Pure utilities, validation & service adapters
+│   │   ├── validation/rfq.ts         # Zod schemas for RFQ + 70% advance / custom plan rule
+│   │   ├── catalogue.ts              # Division-isolated product & pricing query helpers
+│   │   ├── email.ts                  # Resend / SMTP dispatcher with honest Demo Mode state
+│   │   └── rate-limit.ts             # In-memory / DB-backed anti-abuse rate limiter
+│   │
+│   └── types/                        # Shared TypeScript domain interfaces
+│       └── catalogue.ts              # Product, Pricing, Eligibility & Division enums
+│
+└── tests/                            # Automated verification
+    ├── unit/                         # Zod RFQ validation, division isolation, eligibility checks
+    └── e2e/                          # Playwright navigation, RFQ submission & mobile checks
+```
+
+---
+
+## 8. Phase 1 Frontend Build Defaults
+
+- **Default B2B Indicative Currency:** `USD` (per unit / per case), with pricing records designed to support `AED` or `INR` updates via `product_pricing`.
+- **Homepage Isolation Default:** The homepage highlights **Division A (FMCG & Confectionery)** and **Division B (Traditional Indian & Pooja Products)** as the primary commercial showcase. **Division C (Agricultural & Soil)** is omitted from the main top navigation and top hero/division grid, accessible strictly at the end of `/products`, `/markets`, and the footer.
+- **Standalone Build Target:** Configured via `output: 'standalone'` in `next.config.ts` for single-container deployment alongside PostgreSQL on GCP.
