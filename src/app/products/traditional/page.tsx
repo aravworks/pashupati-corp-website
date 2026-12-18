@@ -1,19 +1,22 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getProductsByDivision } from "@/lib/catalogue";
 import { Container } from "@/components/ui/Container";
-import { DivisionCatalogView } from "@/components/products/DivisionCatalogView";
+import { LocaleAndModeProvider } from "@/components/traditional/LocaleAndModeProvider";
+import { TraditionalCatalogExperience } from "@/components/traditional/TraditionalCatalogExperience";
+import { PreLaunchWaitlistForm } from "@/components/traditional/PreLaunchWaitlistForm";
 
 export const metadata: Metadata = {
   title: "Traditional Indian & Pooja Products",
   description:
-    "Pashupati Corp house-brand agarbatti, herbal dhoop, sambrani cups, havan samagri, and camphor for international wholesale and US diaspora preview.",
+    "Pashupati Corp house-brand Sambrani Cups, Dhoopbatti, Agarbatti, Dhoop Cones, Cotton Wicks, and Pooja Hampers — switch between Personal Shopping (B2C) and Wholesale (B2B).",
 };
 
 export default function TraditionalCatalogPage() {
   const allTraditional = getProductsByDivision("TRADITIONAL");
   const corePooja = allTraditional.filter((p) => !p.isRitualCowDung);
-  const gatedRitualItems = allTraditional.filter((p) => p.isRitualCowDung);
+  const gatedItems = allTraditional.filter((p) => p.isRitualCowDung);
 
   return (
     <div className="py-14 sm:py-16">
@@ -26,54 +29,46 @@ export default function TraditionalCatalogPage() {
             Traditional Indian &amp; Pooja Products
           </h1>
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">
-            Prepared under the Pashupati Corp house label for Indian grocery distributors, temple
-            stores, Middle East importers, and future US consumer retail. Direct US checkout remains
-            disabled until product-by-product admissibility and fulfilment are finalized.
+            Switch seamlessly between <strong>Personal Shopping (B2C)</strong> with localized USD,
+            AUD, and AED pricing across Pack of 3 / 5 / 10 bundles and{" "}
+            <strong>Wholesale / Trade (B2B)</strong> master-carton enquiries.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/request-a-quote?division=TRADITIONAL"
-              className="inline-flex items-center rounded-sm bg-olive px-5 py-2.5 text-xs font-semibold tracking-wide text-ivory transition-colors hover:bg-brown"
+              className="inline-flex items-center rounded-sm bg-brown px-5 py-2.5 text-xs font-semibold tracking-wide text-ivory transition-colors hover:bg-terracotta"
             >
-              Request Traditional Pooja Quote
+              Request Traditional B2B Quote
             </Link>
             <Link
               href="/markets/united-states"
               className="inline-flex items-center rounded-sm border border-hairline px-5 py-2.5 text-xs font-semibold text-brown transition-colors hover:bg-sand"
             >
-              US Retail Preview Info
+              US Retail Preview
             </Link>
           </div>
         </div>
 
-        <div className="mt-10">
-          <DivisionCatalogView products={corePooja} divisionLabel="Traditional Pooja Products" />
+        <div className="mt-8">
+          <Suspense
+            fallback={
+              <div className="border border-hairline bg-ivory p-8 text-sm text-ink-muted">
+                Loading traditional pooja catalogue...
+              </div>
+            }
+          >
+            <LocaleAndModeProvider defaultMode="b2c">
+              <TraditionalCatalogExperience
+                coreProducts={corePooja}
+                gatedProducts={gatedItems}
+              />
+            </LocaleAndModeProvider>
+          </Suspense>
         </div>
 
-        {/* Ritual cow-dung products strictly separated at the bottom under admissibility review */}
-        {gatedRitualItems.length > 0 && (
-          <section className="mt-16 border-t border-hairline pt-12">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold tracking-[0.16em] text-terracotta uppercase">
-                Regulated Ritual Items · Placed Separately
-              </p>
-              <h2 className="mt-2 font-editorial text-2xl font-medium text-brown">
-                Items Under Destination Admissibility Review
-              </h2>
-              <p className="mt-2 text-sm text-ink-muted">
-                Animal-origin ceremonial items are separated from core botanical incense and cannot
-                be ordered until destination customs and agricultural quarantine clearance are
-                confirmed.
-              </p>
-            </div>
-            <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              <DivisionCatalogView
-                products={gatedRitualItems}
-                divisionLabel="Regulated Ritual Items"
-              />
-            </div>
-          </section>
-        )}
+        <div className="mt-14">
+          <PreLaunchWaitlistForm />
+        </div>
       </Container>
     </div>
   );

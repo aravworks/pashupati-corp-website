@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,6 +7,8 @@ import { SAMPLE_PRODUCTS } from "@/data/sample-products";
 import { formatIndicativePrice, getProductBySlug } from "@/lib/catalogue";
 import { Container } from "@/components/ui/Container";
 import { ProductImageFrame } from "@/components/products/ProductImageFrame";
+import { LocaleAndModeProvider } from "@/components/traditional/LocaleAndModeProvider";
+import { ProductDetailInteractive } from "@/components/traditional/ProductDetailInteractive";
 
 interface ProductDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -86,7 +89,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
               <span className="font-mono text-ink-muted">{product.skuCode}</span>
               {product.isPlaceholderSample && (
                 <span className="border border-terracotta/30 bg-terracotta/10 px-2.5 py-1 text-terracotta">
-                  Sample Prototype Record
+                  Sample Placeholder Record
                 </span>
               )}
             </div>
@@ -96,50 +99,57 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
             </h1>
             <p className="mt-4 text-base leading-relaxed text-charcoal">{product.description}</p>
 
-            {/* B2B Pricing & Ordering Box */}
-            <div className="mt-8 border border-hairline bg-sand/40 p-6">
-              {formattedPrice && product.b2bQuotable ? (
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                  <div>
-                    <p className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
-                      Indicative B2B Pricing{" "}
-                      {product.pricing?.isPlaceholderPrice ? "(Placeholder · Updatable)" : ""}
-                    </p>
-                    <p className="mt-1 text-2xl font-semibold text-brown tabular-nums-b2b">
-                      {formattedPrice}
-                    </p>
-                    <p className="mt-1 text-xs text-ink-muted">{product.pricing?.priceNote}</p>
+            {/* Division B supports Option A B2C/B2B interactive mode + fragrance + pack 3/5/10 */}
+            {product.division === "TRADITIONAL" && product.b2cRetail ? (
+              <Suspense
+                fallback={
+                  <div className="mt-8 border border-hairline bg-sand/35 p-6 text-sm text-ink-muted">
+                    Loading options...
                   </div>
-                  <Link
-                    href={`/request-a-quote?sku=${encodeURIComponent(product.skuCode)}&division=${product.division}`}
-                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-sm bg-terracotta px-5 py-3 text-sm font-semibold text-ivory transition-colors hover:bg-terracotta-hover"
-                  >
-                    <span>Request a Quote</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              ) : (
-                <div className="flex items-start gap-3">
-                  <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-terracotta" aria-hidden="true" />
-                  <div>
-                    <p className="text-sm font-semibold text-brown">
-                      Not Currently Available for Order or Checkout
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                      This SKU is gated pending destination regulatory permits, testing, or
-                      packaging verification.
-                    </p>
+                }
+              >
+                <LocaleAndModeProvider defaultMode="b2c">
+                  <ProductDetailInteractive product={product} />
+                </LocaleAndModeProvider>
+              </Suspense>
+            ) : (
+              <div className="mt-8 border border-hairline bg-sand/40 p-6">
+                {formattedPrice && product.b2bQuotable ? (
+                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <div>
+                      <p className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
+                        Indicative B2B Pricing{" "}
+                        {product.pricing?.isPlaceholderPrice ? "(Placeholder · Updatable)" : ""}
+                      </p>
+                      <p className="mt-1 text-2xl font-semibold text-brown tabular-nums-b2b">
+                        {formattedPrice}
+                      </p>
+                      <p className="mt-1 text-xs text-ink-muted">{product.pricing?.priceNote}</p>
+                    </div>
+                    <Link
+                      href={`/request-a-quote?sku=${encodeURIComponent(product.skuCode)}&division=${product.division}`}
+                      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-sm bg-terracotta px-5 py-3 text-sm font-semibold text-ivory transition-colors hover:bg-terracotta-hover"
+                    >
+                      <span>Request a Quote</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
                   </div>
-                </div>
-              )}
-
-              {product.division === "TRADITIONAL" && !product.isRitualCowDung && (
-                <p className="mt-4 border-t border-hairline pt-3 text-xs text-olive">
-                  Future US Consumer Retail: Direct B2C USD checkout via Shopify is reserved and will
-                  activate only after US compliance &amp; fulfilment clearance.
-                </p>
-              )}
-            </div>
+                ) : (
+                  <div className="flex items-start gap-3">
+                    <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-terracotta" aria-hidden="true" />
+                    <div>
+                      <p className="text-sm font-semibold text-brown">
+                        Not Currently Available for Order or Checkout
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                        This SKU is gated pending destination regulatory permits, testing, or
+                        packaging verification.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Specifications Table */}
             <div className="mt-8">
