@@ -96,7 +96,7 @@ Designed as an editorial narrative with varied layouts (never repetitive 3-card 
 
 ### 3. Division Catalogues (`/products/fmcg`, `/products/traditional`, `/products/agricultural`)
 - **`/products/fmcg`:** Subcategory filters (Chocolate & Confectionery, Biscuits & Snacks, Spreads, Mints, Beverages), trader-model disclosure note, indicative B2B pricing on every card (flagged as updatable/placeholder during pre-launch), and `Add to Quote` / `View Specifications` actions. Zero links to Division C.
-- **`/products/traditional`:** House-brand storytelling relatable to US & Middle East audiences, subcategory filters (Agarbatti, Dhoopbatti, Cones & Cups, Havan Samagri, Camphor), B2B indicative pricing + future US retail readiness badge (`Direct US Checkout Coming Soon`). Any ritual cow-dung item is separated at the bottom with explicit admissibility-review status.
+- **`/products/traditional`:** House-brand storytelling relatable to US, Australian & Middle East audiences, Option A **Personal Shopping (B2C) / Wholesale (B2B)** switch, localized pricing (`USD`/`AUD`/`AED`), fragrance & pack-size (`3–10`) variants, subcategory filters, and Pre-Launch Waitlist. Any ritual cow-dung item is separated at the bottom with explicit admissibility-review status (and excluded from B2C).
 - **`/products/agricultural`:** Marked `noindex` & `Under Development`. Explains processing/intended agricultural use separately from ritual goods, displays zero unverified nutrient/organic claims, disables ordering, and offers an exploratory Middle East compliance inquiry link only.
 
 ### 4. Product Detail Page (`/products/[slug]`)
@@ -122,7 +122,7 @@ Designed as an editorial narrative with varied layouts (never repetitive 3-card 
 ### 7. Markets (`/markets`, `/markets/middle-east`, `/markets/united-states`)
 - `/markets`: Overview separating active Middle East B2B focus, US consumer/diaspora narrative, and future expansion regions (Europe, Australia, Africa — marked future).
 - `/markets/middle-east`: Tailored to UAE & GCC importers, country-by-country import verification honesty, direct B2B RFQ link.
-- `/markets/united-states`: US-relatable storytelling for traditional Indian pooja goods, transparent delivery/admissibility stance, and non-transactional preview until Shopify B2C checkout & US compliance are cleared.
+- `/markets/united-states`: US-relatable storytelling for traditional Indian pooja goods, transparent delivery/admissibility stance, localized USD retail preview, and pre-launch waitlist until direct B2C checkout & US compliance are cleared.
 
 ### 8. About, Contact & Legal (`/about`, `/contact`, `/privacy`, `/terms`, `404`)
 - `/about`: `[PLACEHOLDER_COMPANY_STORY]`, 3-division clarity, verified contact details, 4 registration placeholders (`IEC`, `GSTIN`, `FSSAI`, `MSME`).

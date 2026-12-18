@@ -15,7 +15,7 @@
 3. **Server-Side Authority for Eligibility & Validation:**
    Client UI never decides whether a product is sellable, quotable, or eligible for a market. Publication status, export eligibility, and pricing rules are enforced on the server and mirrored in UI states.
 4. **Commerce-Ready Without Overengineering:**
-   Phase 1 serves B2B product discovery, updatable B2B pricing, and multi-SKU RFQs without customer login friction. Future US B2C retail plugs into **Shopify** via clean adapter interfaces without rewriting the site.
+   Phase 1 serves B2B product discovery, updatable B2B pricing, and multi-SKU RFQs without customer login friction. B2C retail for Division B (`TRADITIONAL`) lives directly inside Pashupati Corp's own Next.js + PostgreSQL architecture on GCP (no Shopify dependency).
 
 ---
 
@@ -164,13 +164,13 @@ Normalized multi-product quotation storage.
 
 ---
 
-## 6. Future Shopify B2C Integration Boundary
+## 6. Owned B2C Architecture & Payment Boundary (No Shopify)
 
-When US (or other) retail B2C sales for cleared **Division B (Traditional & Pooja)** items are legally verified:
-- **Editorial & Catalogue Discovery** remains on `pashupaticorp.com` (Next.js) so brand storytelling and B2B separation stay intact.
-- **Checkout, Tax, Shipping Rates & Payments** delegate to **Shopify** (via Shopify Storefront API + hosted Shopify Checkout URL).
-- A product only renders a `"Buy Retail (US)"` action when `b2c_purchasable === true` **AND** `product_market_eligibility` for `US` equals `ELIGIBLE_FOR_B2C` **AND** a valid `shopify_variant_id` exists.
-- Restricted or agricultural items can never enter a B2C cart.
+Pashupati Corp owns the entire B2C storefront, variant catalogue, localized multi-currency pricing (`USD`, `AUD`, `AED`), and waitlist/order records directly on its GCP infrastructure:
+- **Buyer Mode Switch:** Division B (`/products/traditional` and eligible PDPs) switches cleanly between **Personal Shopping (B2C)** and **Wholesale (B2B)**. Division A (`FMCG`) remains strictly B2B-only.
+- **Localized Pricing Table:** `product_pricing` supports `B2C_RETAIL` rows per currency (`USD`, `AUD`, `AED`) and variant (`fragrance` + `pack_count` 3–10).
+- **Waitlist Capture:** `b2c_waitlist` stores pre-launch consumer signups (`email`, `locality`, `preferred_category`, `created_at`).
+- **Payment Security Gate:** Never build a homemade card processor or store raw card numbers. When B2C checkout is activated for legally cleared destinations, payments will use an official PCI-compliant gateway (e.g., Stripe / Razorpay hosted checkout). Restricted or unverified items can never enter B2C checkout.
 
 ---
 
@@ -191,6 +191,7 @@ pashupati-corp-website/
 │
 ├── docs/                             # Living product, UX & compliance documentation
 │   ├── PAGES_AND_SITEMAP.md          # Complete 15-route + 404 inventory & isolation rules
+│   ├── B2C_POOJA_SPEC.md             # B2C Pooja storefront, variants, localization & waitlist
 │   ├── PRODUCT_DATA_AND_CATALOGUE.md # (Next) SKU schema, pricing updates & sample list
 │   ├── RFQ_AND_WORKFLOWS.md          # (Next) Multi-product RFQ, 70% advance & Incoterms
 │   └── REGULATORY_COMPLIANCE.md      # (Next) US & GCC country verification matrix

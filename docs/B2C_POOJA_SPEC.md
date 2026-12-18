@@ -1,0 +1,83 @@
+# Pashupati Corp — B2C Traditional Indian & Pooja Specification (`docs/B2C_POOJA_SPEC.md`)
+
+> **Status:** Specification Draft (Ready for Feature-by-Feature Implementation)  
+> **Scope:** Division B (`TRADITIONAL`) only — strictly isolated from Division A (`FMCG`, B2B only) and Division C (`AGRICULTURAL`, Under Development)  
+> **Commerce Ownership:** **100% Pashupati Corp-owned platform on GCP** (No Shopify)
+
+---
+
+## 1. Strategic & UX Architecture
+
+### 1.1 Option A — B2B vs. B2C Buyer Mode Switch
+Traditional Indian & Pooja products serve both wholesale importers and direct retail consumers. Rather than duplicating catalogues or confusing retail shoppers with master-carton RFQ forms, Division B (`/products/traditional` and eligible `/products/[slug]` PDPs) provides a prominent, persistent **Buyer Mode Switch**:
+
+- **Personal Shopping (B2C):**
+  - Displays localized **retail pricing** (`USD`, `AUD`, or `AED`).
+  - Shows **Fragrance** selector and **Pack Size (`Pack of 3` – `Pack of 10`)** options.
+  - Shows retail net weight, burn/usage guidance, packaging & delivery expectations, and **Pre-Launch Waitlist / Notify Me** while live checkout is gated pending admissibility & payment processor setup.
+- **Wholesale / B2B Ordering:**
+  - Displays B2B indicative **case/carton pricing**, case-pack specs, MOQ notes, and direct **`Add to Trade Quote`** (`/request-a-quote?sku=...&division=TRADITIONAL`) with 70% advance & Incoterms.
+
+*(Switching mode preserves the shopper's current page and remembers preference in `localStorage` / URL query `?mode=b2c|b2b`.)*
+
+---
+
+## 2. Initial B2C Product Scope (6 Placeholder Products)
+
+Until the confirmed SKU Excel sheet is supplied, the B2C Pooja showcase covers **6 core placeholder SKUs**, each marked `[Sample B2C Placeholder — Replace From SKU Sheet]`:
+
+1. **Agarbatti (Hand-Rolled Incense Sticks)** — Multi-fragrance variants (`Chandan`, `Loban`, `Mogra`, `Rose`, `Guggal` placeholders).
+2. **Charcoal-Free Herbal Dhoop Sticks** — Multi-fragrance variants.
+3. **Sambrani Dhoop Cups** — Resin cup packs.
+4. **Aromatic Dhoop Cones** — Multi-fragrance variants.
+5. **Traditional Havan Samagri** — *Visible in catalogue with US/AU botanical admissibility disclosure (`Under Review` before checkout activation).*
+6. **Pooja Camphor Tablets** — *Visible in catalogue with courier flammability/DOT shipping disclosure (`Under Review` before checkout activation).*
+
+> **Regulatory Boundary:** Ritual cow-dung cakes (`PC-PJ-RCD-01`) remain **excluded from B2C retail** and stay in the separated bottom B2B review section until written USDA/APHIS & destination import permits exist.
+
+---
+
+## 3. Variant & SKU Matrix (`Fragrance` + `Pack of 3–10`)
+
+Every B2C Pooja item supports structured SKU variants:
+- **Fragrance:** Defined per SKU (e.g., `Sandalwood (Chandan)`, `Loban`, `Mogra`, `Guggal`, `Pure Camphor`).
+- **Pack Size Range:** **Pack of 3** up to **Pack of 10** (configurable per product, e.g., `Pack of 3`, `Pack of 5`, `Pack of 6`, `Pack of 10`), each mapping to a unique variant SKU suffix (e.g., `PC-PJ-01-CHANDAN-P3`, `PC-PJ-01-CHANDAN-P5`, `PC-PJ-01-CHANDAN-P10`) and distinct localized price points.
+
+---
+
+## 4. Location Detection & Localized Pricing (`USD`, `AUD`, `AED`)
+
+Shoppers see prices in their local currency automatically, with a clean manual switcher in the B2C toolbar so visitors on VPNs (or internal reviewers) can inspect any region:
+
+| Region / Locality | Currency | Display Format | Detection Signals |
+| :--- | :---: | :--- | :--- |
+| **United States** *(Default fallback)* | `USD` | `$XX.XX` | Timezone `America/*` or locale `en-US` |
+| **Australia** | `AUD` | `A$XX.XX` | Timezone `Australia/*` or locale `en-AU` |
+| **UAE & Middle East** | `AED` | `AED XX.XX` | Timezone `Asia/Dubai`, `Asia/Riyadh`, `Asia/Qatar`, etc., or `ar-*` |
+
+### Technical Implementation (Works on Both Static Preview & GCP Server)
+- **Client Detection (`LocalePricingContext`):** Reads `Intl.DateTimeFormat().resolvedOptions().timeZone` and `navigator.languages` on mount (safe for GitHub Pages static export without needing edge GeoIP), overridable via a compact locality pill (`US ($)` | `AU (A$)` | `UAE (AED)`).
+- **Server Enhancement (GCP Phase 2):** Optional `Accept-Language` / reverse-proxy geo headers can pre-select SSR defaults without changing UI contracts.
+- **Placeholder Labelling:** Sample USD/AUD/AED prices are clearly tagged `[Sample Price — Update From SKU Sheet]` until confirmed values are entered.
+
+---
+
+## 5. Pre-Launch Waitlist & Direct Checkout Path (No Shopify)
+
+- **Waitlist Capture (`B2CWaitlistForm`):**
+  - Collects email, detected/selected locality (`US`, `AU`, `UAE/GCC`), and optional product category interest (`Agarbatti`, `Dhoop`, `Havan/Pooja Essentials`).
+  - Validates with Zod, shows honest Demo/Preview mode notice until PostgreSQL (`b2c_waitlist` table) & transactional email are connected.
+- **Checkout & Payment Architecture (Owned by Pashupati Corp):**
+  - No Shopify dependency anywhere.
+  - When legally cleared to take live B2C orders, checkout will use a vetted **PCI-compliant payment gateway SDK/hosted session** (e.g., **Stripe** for US/AU/Global cards and/or **Razorpay** — never storing raw card numbers in our database or writing homemade payment processing).
+  - Until legal admissibility and fulfilment are confirmed, **"Buy / Checkout" buttons remain disabled** and route shoppers to the Pre-Launch Waitlist.
+
+---
+
+## 6. Incremental Implementation Plan (1 Small Slice per Commit)
+
+1. **Slice 1 — B2C Data Model, Variants (`Fragrance` + `Pack 3–10`) & Multi-Currency Pricing (`USD`/`AUD`/`AED`)**
+2. **Slice 2 — Location Detection Hook + Locality/Currency Switcher + Buyer Mode (`B2C` / `B2B`) Toggle**
+3. **Slice 3 — B2C Product Cards & PDP Variant/Pack Selector + Shipping/Tax/Returns Disclosure Slots**
+4. **Slice 4 — Pre-Launch Waitlist Component, Zod Schema & `/api/waitlist` Route (with Static Preview Demo Support)**
+5. **Slice 5 — Update `/markets/united-states` & `/products/traditional` with B2C Storytelling & Waitlist**

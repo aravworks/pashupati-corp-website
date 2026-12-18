@@ -120,7 +120,7 @@ Unlike generic serverless deployments, this platform is engineered to run on **P
 - **Database:** **PostgreSQL** hosted securely alongside the backend on the GCP environment (managed via Drizzle ORM or Prisma — to be finalized in `ARCHITECTURE.md` review).
 - **Transactional Email:** Resend API or authenticated SMTP relay (via environment variables) for RFQ notifications + graceful fallback logging if unconfigured in dev.
 - **Hosting & Infrastructure:** **Google Cloud Platform (GCP)** VM (Docker Compose: Next.js app + PostgreSQL + Caddy/Nginx reverse proxy with automated HTTPS/TLS for `pashupaticorp.com`).
-- **Future B2C Commerce:** Designed for future **Shopify** integration (Storefront API / Checkout) without rebuilding the site, activated only when US/target-market legal eligibility and fulfilment are verified.
+- **Future B2C Commerce:** Owned directly by **Pashupati Corp** on the same GCP platform (no third-party storefront lock-in like Shopify), supporting localized `USD`/`AUD`/`AED` pricing, SKU variants, and a future PCI-compliant gateway (e.g., Stripe/Razorpay) activated only once target-market legal eligibility and fulfilment are verified.
 
 ---
 
@@ -128,9 +128,10 @@ Unlike generic serverless deployments, this platform is engineered to run on **P
 
 | Document | Purpose | Status |
 | :--- | :--- | :--- |
-| [README.MD](./README.MD) | **Project Bible** — Strategy, brand rules, identity, commercial policies | Drafted (Pending Review) |
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | **Technical Architecture** — GCP infrastructure, database schema, security, B2B/B2C boundaries | Drafted (Pending Review) |
-| [docs/PAGES_AND_SITEMAP.md](./docs/PAGES_AND_SITEMAP.md) | **Pages & Sitemap** — Exact page count, route inventory, division isolation UX | Drafted (Pending Review) |
+| [README.MD](./README.MD) | **Project Bible** — Strategy, brand rules, identity, commercial policies | Drafted |
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | **Technical Architecture** — GCP infrastructure, database schema, security, B2B/B2C boundaries | Drafted |
+| [docs/PAGES_AND_SITEMAP.md](./docs/PAGES_AND_SITEMAP.md) | **Pages & Sitemap** — Exact page count, route inventory, division isolation UX | Drafted |
+| [docs/B2C_POOJA_SPEC.md](./docs/B2C_POOJA_SPEC.md) | **B2C Pooja Segment** — B2B/B2C switch, variants, USD/AUD/AED localization & waitlist | Drafted |
 | *Upcoming:* `docs/PRODUCT_DATA_AND_CATALOGUE.md` | Product data model, pricing updates, status matrix, sample SKU template | Planned (Next) |
 | *Upcoming:* `docs/RFQ_AND_WORKFLOWS.md` | Complete RFQ fields (70% advance, Incoterms), validation, admin status flow | Planned |
 | *Upcoming:* `docs/REGULATORY_COMPLIANCE.md` | US & GCC country-by-country compliance checklist & gatekeepers | Planned |
