@@ -9,6 +9,8 @@ export type PublicationStatus =
   | "ARCHIVED";
 
 export type AvailabilityStatus =
+  | "AVAILABLE"
+  | "SOON_TO_BE_LAUNCHED"
   | "ENQUIRY_ONLY"
   | "AVAILABILITY_TO_BE_CONFIRMED"
   | "UNDER_REGULATORY_REVIEW"
@@ -48,9 +50,10 @@ export interface B2CRetailConfig {
 
 export interface ProductPricing {
   channel: "B2B_INDICATIVE";
-  currency: "USD" | "AED" | "INR";
+  currency: "INR" | "USD" | "AED";
   unitPrice: number;
   pricingUnit: string;
+  pricePrefix?: string;
   priceNote: string;
   isPlaceholderPrice: boolean;
   updatedAt: string;
@@ -72,12 +75,17 @@ export interface ProductRecord {
   subcategory: string;
   brandOwnership: BrandOwnership;
   brandName: string;
+  manufacturerName?: string;
   shortSummary: string;
   description: string;
   intendedUse: string;
   packSize: string | null;
   casePack: string | null;
   countryOfOrigin: string | null;
+  shelfLife: string | null;
+  bestBefore: string | null;
+  hsnCode: string | null;
+  exportAvailabilityNote: string;
   moq: string | null;
   imageAlt: string;
   imageVariant:

@@ -122,10 +122,18 @@ export function getQuotableProductsByDivision(division: "FMCG" | "TRADITIONAL"):
 
 export function formatIndicativePrice(product: ProductRecord): string | null {
   if (!product.pricing) return null;
-  const formatted = new Intl.NumberFormat("en-US", {
+  const locale =
+    product.pricing.currency === "INR"
+      ? "en-IN"
+      : product.pricing.currency === "AED"
+        ? "en-AE"
+        : "en-US";
+  const formatted = new Intl.NumberFormat(locale, {
     style: "currency",
     currency: product.pricing.currency,
-    minimumFractionDigits: 2,
+    minimumFractionDigits: product.pricing.currency === "INR" ? 0 : 2,
+    maximumFractionDigits: 2,
   }).format(product.pricing.unitPrice);
-  return `${formatted} ${product.pricing.pricingUnit}`;
+  const prefix = product.pricing.pricePrefix ? `${product.pricing.pricePrefix} ` : "";
+  return `${prefix}${formatted} / ${product.pricing.pricingUnit}`;
 }
