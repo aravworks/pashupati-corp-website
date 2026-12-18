@@ -196,14 +196,11 @@ pashupati-corp-website/
 │   └── REGULATORY_COMPLIANCE.md      # (Next) US & GCC country verification matrix
 │
 ├── deploy/                           # GCP VM deployment & infrastructure configs
-│   ├── README.md                     # GCP VM setup & GitHub Secrets checklist
+│   ├── README.md                     # GCP VM setup checklist
 │   ├── Dockerfile                    # Multi-stage Next.js standalone production build
 │   ├── docker-compose.yml            # Next.js app + private PostgreSQL + Caddy TLS
-│   └── Caddyfile                     # HTTPS reverse proxy & security headers for pashupaticorp.com
-│
-├── .github/workflows/                # GitHub Actions CI & GCP deployment pipelines
-│   ├── ci.yml                        # Runs typecheck, ESLint & Next.js build on pushes/PRs
-│   └── deploy-gcp.yml                # SSH + Docker Compose deployment to GCP VM
+│   ├── Caddyfile                     # HTTPS reverse proxy & security headers for pashupaticorp.com
+│   └── remote-deploy.sh              # Idempotent VM pull, rebuild & healthcheck script
 │
 ├── public/                           # Static assets & genuine/placeholder product imagery
 │   └── images/
