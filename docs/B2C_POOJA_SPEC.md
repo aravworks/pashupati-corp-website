@@ -22,26 +22,25 @@ Traditional Indian & Pooja products serve both wholesale importers and direct re
 
 ---
 
-## 2. Initial B2C Product Scope (6 Placeholder Products)
+## 2. Initial B2C Product Scope (7 Placeholder Products)
 
-Until the confirmed SKU Excel sheet is supplied, the B2C Pooja showcase covers **6 core placeholder SKUs**, each marked `[Sample B2C Placeholder — Replace From SKU Sheet]`:
+Until the confirmed SKU Excel sheet is supplied, the Traditional Indian & Pooja lineup covers **7 core products** (supporting both **Personal Shopping B2C** and **Wholesale B2B**), each marked `[Sample Placeholder — Replace From SKU Sheet]`:
 
-1. **Agarbatti (Hand-Rolled Incense Sticks)** — Multi-fragrance variants (`Chandan`, `Loban`, `Mogra`, `Rose`, `Guggal` placeholders).
-2. **Charcoal-Free Herbal Dhoop Sticks** — Multi-fragrance variants.
-3. **Sambrani Dhoop Cups** — Resin cup packs.
-4. **Aromatic Dhoop Cones** — Multi-fragrance variants.
-5. **Traditional Havan Samagri** — *Visible in catalogue with US/AU botanical admissibility disclosure (`Under Review` before checkout activation).*
-6. **Pooja Camphor Tablets** — *Visible in catalogue with courier flammability/DOT shipping disclosure (`Under Review` before checkout activation).*
-
-> **Regulatory Boundary:** Ritual cow-dung cakes (`PC-PJ-RCD-01`) remain **excluded from B2C retail** and stay in the separated bottom B2B review section until written USDA/APHIS & destination import permits exist.
+1. **Agarbatti** — Multi-fragrance incense sticks (`Pack of 3`, `Pack of 5`, `Pack of 10`).
+2. **Dhoopbatti** — Charcoal-free botanical dhoop sticks (`Pack of 3`, `Pack of 5`, `Pack of 10`).
+3. **Sambrani Cups** — Ready-to-light resin sambrani cups (`Pack of 3`, `Pack of 5`, `Pack of 10`).
+4. **Dhoop Cones** — Aromatic masala/herbal dhoop cones (`Pack of 3`, `Pack of 5`, `Pack of 10`).
+5. **Cotton Wicks** — Hand-rolled round & long pooja baati cotton wicks (`Pack of 3`, `Pack of 5`, `Pack of 10`).
+6. **Pooja Hamper** — Curated festival & daily prayer gift hamper (`Pack of 3`, `Pack of 5`, `Pack of 10` / curated tiers).
+7. **Havan Cakes** — Ceremonial havan cakes *(clearly marked `Market Eligibility Under Review` — excluded from live checkout until composition and destination import clearance are verified)*.
 
 ---
 
-## 3. Variant & SKU Matrix (`Fragrance` + `Pack of 3–10`)
+## 3. Variant & SKU Matrix (`Fragrance` + `Pack of 3 / 5 / 10`)
 
 Every B2C Pooja item supports structured SKU variants:
-- **Fragrance:** Defined per SKU (e.g., `Sandalwood (Chandan)`, `Loban`, `Mogra`, `Guggal`, `Pure Camphor`).
-- **Pack Size Range:** **Pack of 3** up to **Pack of 10** (configurable per product, e.g., `Pack of 3`, `Pack of 5`, `Pack of 6`, `Pack of 10`), each mapping to a unique variant SKU suffix (e.g., `PC-PJ-01-CHANDAN-P3`, `PC-PJ-01-CHANDAN-P5`, `PC-PJ-01-CHANDAN-P10`) and distinct localized price points.
+- **Fragrance:** Defined per SKU (e.g., `Sandalwood (Chandan)`, `Loban`, `Mogra`, `Rose`, `Guggal`, or `Unscented Pure Cotton` for Cotton Wicks).
+- **Pack Size Tiers:** **`Pack of 3`**, **`Pack of 5`**, and **`Pack of 10`**, each mapping to a distinct variant SKU suffix (e.g., `PC-PJ-AG-CHANDAN-P3`, `PC-PJ-AG-CHANDAN-P5`, `PC-PJ-AG-CHANDAN-P10`) and distinct localized price points in `USD`, `AUD`, and `AED`.
 
 ---
 
