@@ -70,24 +70,13 @@ Structured into 4 restrained columns (Deep Earthy Brown `#392C25` background, Na
 ## 4. Page-by-Page Narrative & Component Blueprint
 
 ### 1. Homepage (`/`)
-Designed as an editorial narrative with varied layouts (never repetitive 3-card rows):
-1. **Hero Section:**
-   - Headline: *"Rooted in India. Connected to Global Markets."*
-   - Supporting copy: *"Pashupati Corp connects international buyers with selected consumer goods and traditional Indian products through a focused, relationship-led approach to sourcing and trade."*
-   - Primary CTA: `Explore Our Products` (`/products`)
-   - Secondary CTA: `Request a Trade Quote` (`/request-a-quote`)
-   - Visual direction: Editorial split composition highlighting Indian trade heritage & consumer/ritual goods without fake warehouse or global shipping statistics.
-2. **Primary Commercial Divisions (Two Distinct Pathways First):**
-   - **Division A — FMCG & Confectionery:** Highlighting merchant trading across confectionery, snacks, spreads, and beverages for Middle East wholesale/retail buyers.
-   - **Division B — Traditional Indian & Pooja Products:** Highlighting Pashupati Corp's house-brand incense, dhoop, havan samagri, and ritual essentials crafted for international diaspora and Middle East/US markets.
-   *(Division C is NOT featured alongside FMCG here; if referenced on `/`, it appears only as a discreet separate note in the Market Pathways or at the very end.)*
-3. **Trade Proposition:** Step-by-step transparent export workflow (Enquiry -> Availability & Pricing Confirmation -> Terms & 70% Advance Alignment -> Packaging & Export Coordination).
-4. **Market Pathways:**
-   - Middle East & GCC B2B Importers (`/markets/middle-east`)
-   - United States Retail Preview & Diaspora Trade (`/markets/united-states`)
-   - Agricultural & Soil Inquiries *(Placed strictly last, clearly labelled Under Development / Regulatory Review)* (`/products/agricultural`)
-5. **Compact Company Introduction:** Uses the ~600-character `[PLACEHOLDER_COMPANY_STORY]` block + link to `/about`.
-6. **Final Trade CTA:** Direct invitation to `/request-a-quote` + verified contact channels.
+Designed as a calm, scrollable editorial entry on both mobile and desktop (avoiding upfront trade jargon for personal shoppers):
+1. **About-First Opening Section:**
+   - Introduces Pashupati Corp's Indian roots and craftsmanship first (`[PLACEHOLDER_COMPANY_STORY]` — ready for final heritage narrative).
+2. **Interactive Choice ("Small Quantities vs. Bulk Trade"):**
+   - **Small Quantities / Personal & Home:** Routes straight into `/products/traditional?mode=b2c` (clean B2C Pooja experience without export jargon).
+   - **Bulk / Wholesale Trade:** Routes into `/products` (and `/products/fmcg`, `/trade`, `/request-a-quote`) for importers and distributors.
+3. **Scrollable Highlights & Pathways:** Clean division previews (FMCG & Traditional Pooja, keeping Division C strictly isolated) and links to `/trade` and `/markets` for buyers needing Incoterms & 70% advance details.
 
 ### 2. Main Product Directory (`/products`)
 - Filter/jump tabs at top for **FMCG & Confectionery** and **Traditional Indian & Pooja**.

@@ -8,15 +8,14 @@
 
 ## 1. Strategic & UX Architecture
 
-### 1.1 Option A — B2B vs. B2C Buyer Mode Switch
-Traditional Indian & Pooja products serve both wholesale importers and direct retail consumers. Rather than duplicating catalogues or confusing retail shoppers with master-carton RFQ forms, Division B (`/products/traditional` and eligible `/products/[slug]` PDPs) provides a prominent, persistent **Buyer Mode Switch**:
+### 1.1 Option A — B2B vs. B2C Buyer Mode Switch & B2C De-Cluttering
+Traditional Indian & Pooja products serve both wholesale importers and direct retail consumers. Rather than duplicating catalogues or overwhelming personal shoppers with export trade paperwork, Division B (`/products/traditional` and eligible `/products/[slug]` PDPs) provides a persistent **Buyer Mode Switch**:
 
-- **Personal Shopping (B2C):**
-  - Displays localized **retail pricing** (`USD`, `AUD`, or `AED`).
-  - Shows **Fragrance** selector and **Pack Size (`Pack of 3` – `Pack of 10`)** options.
-  - Shows retail net weight, burn/usage guidance, packaging & delivery expectations, and **Pre-Launch Waitlist / Notify Me** while live checkout is gated pending admissibility & payment processor setup.
+- **Personal Shopping (B2C) — De-Cluttered Consumer View:**
+  - Hides all B2B export jargon (`HSN Codes`, `Case Packs`, `ELIGIBLE_FOR_RFQ` tables, `Export Status`, and top `"Request B2B Quote"` buttons).
+  - Displays localized **retail pricing** (`USD`, `AUD`, or `AED`), **Fragrance** selector, **Pack Size (`Pack of 3`, `Pack of 5`, `Pack of 10`)**, simple **"In the Box & Usage"** notes, and **Pre-Launch Waitlist / Notify Me**.
 - **Wholesale / B2B Ordering:**
-  - Displays B2B indicative **case/carton pricing**, case-pack specs, MOQ notes, and direct **`Add to Trade Quote`** (`/request-a-quote?sku=...&division=TRADITIONAL`) with 70% advance & Incoterms.
+  - Reveals full trade specifications (`HSN Code`, `Case Pack`, `Shelf Life`, `Documentation`, `Market Eligibility`), B2B indicative **box/carton pricing**, and direct **`Add to Trade Quote`** (`/request-a-quote?sku=...&division=TRADITIONAL`).
 
 *(Switching mode preserves the shopper's current page and remembers preference in `localStorage` / URL query `?mode=b2c|b2b`.)*
 
