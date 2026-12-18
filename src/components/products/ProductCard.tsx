@@ -9,10 +9,12 @@ interface ProductCardProps {
 }
 
 const AVAILABILITY_LABEL: Record<ProductRecord["availabilityStatus"], string> = {
+  AVAILABLE: "Available",
+  SOON_TO_BE_LAUNCHED: "Soon to be Launched",
   ENQUIRY_ONLY: "Enquiry Only",
   AVAILABILITY_TO_BE_CONFIRMED: "Availability to be Confirmed",
   UNDER_REGULATORY_REVIEW: "Market Eligibility Under Review",
-  NOT_AVAILABLE: "Not Available for Order",
+  NOT_AVAILABLE: "Not Available",
 };
 
 export function ProductCard({ product }: ProductCardProps) {
@@ -31,7 +33,9 @@ export function ProductCard({ product }: ProductCardProps) {
         </Link>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium tracking-wider uppercase">
-          <span className="text-terracotta">{product.category}</span>
+          <span className="text-terracotta">
+            {product.brandName} · {product.category}
+          </span>
           <span className="font-mono text-ink-muted">{product.skuCode}</span>
         </div>
 
@@ -45,12 +49,12 @@ export function ProductCard({ product }: ProductCardProps) {
       </div>
 
       <div className="mt-6 border-t border-hairline pt-4">
-        {/* B2B Pricing Display (Controlled by eligibility) */}
+        {/* B2B Pricing Display (Controlled by eligibility & stock) */}
         {formattedPrice && product.b2bQuotable ? (
           <div className="mb-4">
             <p className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
               Indicative B2B Price{" "}
-              {product.pricing?.isPlaceholderPrice ? "(Sample · Updatable)" : ""}
+              {product.pricing?.isPlaceholderPrice ? "(Sample · Updatable)" : "(Ex-India)"}
             </p>
             <p className="mt-0.5 text-base font-semibold text-brown tabular-nums-b2b">
               {formattedPrice}
@@ -59,7 +63,11 @@ export function ProductCard({ product }: ProductCardProps) {
         ) : (
           <div className="mb-4 flex items-start gap-2 border border-hairline bg-sand/50 p-2.5 text-xs text-brown">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" />
-            <span>{statusLabel} — ordering disabled pending clearance.</span>
+            <span>
+              {product.availabilityStatus === "NOT_AVAILABLE"
+                ? "Currently Not Available — mail business@pashupaticorp.com for restock & exact pricing."
+                : `${statusLabel} — online ordering disabled pending clearance.`}
+            </span>
           </div>
         )}
 

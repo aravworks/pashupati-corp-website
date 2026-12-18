@@ -24,10 +24,10 @@ export default function FmcgCatalogPage() {
             FMCG &amp; Confectionery
           </h1>
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">
-            Pashupati Corp operates as an independent trader and exporter for FMCG lines—never
-            claiming authorized manufacturer distributorship unless verified. Current listings use
-            clearly flagged placeholder SKU details and sample B2B pricing until final supplier
-            configurations are published.
+            Pashupati Corp operates strictly as an independent trader and exporter for FMCG lines—never
+            claiming authorized manufacturer distributorship unless verified. Indicative Ex-India
+            INR trade rates are shown for active SKUs (`PC-26-01`–`PC-26-10`), with USD/AED export
+            quotations prepared per destination and tray configuration.
           </p>
           <div className="mt-6">
             <Link

@@ -119,7 +119,9 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                     <div>
                       <p className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
                         Indicative B2B Pricing{" "}
-                        {product.pricing?.isPlaceholderPrice ? "(Placeholder · Updatable)" : ""}
+                        {product.pricing?.isPlaceholderPrice
+                          ? "(Placeholder · Updatable)"
+                          : "(Ex-India · Updatable)"}
                       </p>
                       <p className="mt-1 text-2xl font-semibold text-brown tabular-nums-b2b">
                         {formattedPrice}
@@ -139,11 +141,27 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                     <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-terracotta" aria-hidden="true" />
                     <div>
                       <p className="text-sm font-semibold text-brown">
-                        Not Currently Available for Order or Checkout
+                        {product.availabilityStatus === "NOT_AVAILABLE" &&
+                        product.division === "FMCG"
+                          ? "Currently Not Available — Contact Trade Desk for Exact Pricing"
+                          : "Not Currently Available for Order or Checkout"}
                       </p>
                       <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                        This SKU is gated pending destination regulatory permits, testing, or
-                        packaging verification.
+                        {product.availabilityStatus === "NOT_AVAILABLE" &&
+                        product.division === "FMCG" ? (
+                          <>
+                            This item is not in active stock right now. Email{" "}
+                            <a
+                              href={`mailto:business@pashupaticorp.com?subject=${encodeURIComponent(`Availability & Price Inquiry: ${product.skuCode} (${product.name})`)}`}
+                              className="font-semibold text-brown underline underline-offset-2"
+                            >
+                              business@pashupaticorp.com
+                            </a>{" "}
+                            for restock schedules and exact tray pricing.
+                          </>
+                        ) : (
+                          "This SKU is gated pending destination regulatory permits, testing, or packaging verification."
+                        )}
                       </p>
                     </div>
                   </div>
@@ -158,6 +176,16 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
               </h2>
               <dl className="mt-4 divide-y divide-hairline border-y border-hairline text-sm">
                 <div className="grid grid-cols-3 gap-4 py-3">
+                  <dt className="font-medium text-ink-muted">Brand / Line</dt>
+                  <dd className="col-span-2 text-brown">
+                    {product.brandName}
+                    {product.manufacturerName &&
+                    product.manufacturerName !== product.brandName
+                      ? ` (${product.manufacturerName} · Traded SKU)`
+                      : ""}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-3 gap-4 py-3">
                   <dt className="font-medium text-ink-muted">Category</dt>
                   <dd className="col-span-2 text-brown">
                     {product.category} — {product.subcategory}
@@ -168,7 +196,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                   <dd className="col-span-2 text-charcoal">{product.intendedUse}</dd>
                 </div>
                 <div className="grid grid-cols-3 gap-4 py-3">
-                  <dt className="font-medium text-ink-muted">Pack Size</dt>
+                  <dt className="font-medium text-ink-muted">Pack Variant</dt>
                   <dd className="col-span-2 text-charcoal">{product.packSize ?? "To be confirmed"}</dd>
                 </div>
                 <div className="grid grid-cols-3 gap-4 py-3">
@@ -180,6 +208,22 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                   <dd className="col-span-2 text-charcoal">
                     {product.countryOfOrigin ?? "To be verified"}
                   </dd>
+                </div>
+                {product.shelfLife && (
+                  <div className="grid grid-cols-3 gap-4 py-3">
+                    <dt className="font-medium text-ink-muted">Approx. Shelf Life</dt>
+                    <dd className="col-span-2 text-charcoal">{product.shelfLife}</dd>
+                  </div>
+                )}
+                {product.hsnCode && (
+                  <div className="grid grid-cols-3 gap-4 py-3">
+                    <dt className="font-medium text-ink-muted">HSN Code</dt>
+                    <dd className="col-span-2 font-mono text-xs text-brown">{product.hsnCode}</dd>
+                  </div>
+                )}
+                <div className="grid grid-cols-3 gap-4 py-3">
+                  <dt className="font-medium text-ink-muted">Export Status</dt>
+                  <dd className="col-span-2 text-charcoal">{product.exportAvailabilityNote}</dd>
                 </div>
                 <div className="grid grid-cols-3 gap-4 py-3">
                   <dt className="font-medium text-ink-muted">Documentation</dt>
