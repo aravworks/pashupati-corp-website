@@ -36,13 +36,22 @@ services:
       - internal
     ports:
       - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
+      retries: 4
 
   caddy:
     image: caddy:2-alpine
     container_name: pashupati-caddy
     restart: unless-stopped
     depends_on:
-      - web
+      web:
+        condition: service_healthy
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-pashupaticorp.com}
     ports:
       - "80:80"
       - "443:443"

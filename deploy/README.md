@@ -20,6 +20,7 @@ This folder configures the unified GCP VM deployment for **Pashupati Corp**:
    cd /opt/pashupati-corp
    cp .env.example .env
    # Edit .env with strong POSTGRES_PASSWORD, EMAIL_PROVIDER, and API keys
+   docker compose --env-file .env -f deploy/docker-compose.yml up -d --build
    ```
 
 ## 2. GitHub Actions Deployment Configuration
