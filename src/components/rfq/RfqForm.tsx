@@ -1,16 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Plus, Trash2, CheckCircle2, AlertCircle, Info } from "lucide-react";
 import { siteConfig } from "@/data/site-config";
 import type { ProductRecord } from "@/types/catalogue";
-import { CUSTOMER_TYPES, TRADING_TERMS } from "@/lib/validation/rfq";
+import { CUSTOMER_TYPES, TRADING_TERMS, rfqSubmissionSchema } from "@/lib/validation/rfq";
 
 interface RfqFormProps {
   quotableProducts: ProductRecord[];
-  initialSku?: string;
-  initialDivision?: "FMCG" | "TRADITIONAL" | "ALL";
 }
 
 interface LineItemState {
@@ -27,11 +26,13 @@ interface SubmitSuccessState {
   message: string;
 }
 
-export function RfqForm({
-  quotableProducts,
-  initialSku = "",
-  initialDivision = "ALL",
-}: RfqFormProps) {
+export function RfqForm({ quotableProducts }: RfqFormProps) {
+  const searchParams = useSearchParams();
+  const querySku = searchParams.get("sku") ?? "";
+  const queryDiv = searchParams.get("division");
+  const initialDivision: "FMCG" | "TRADITIONAL" | "ALL" =
+    queryDiv === "FMCG" || queryDiv === "TRADITIONAL" ? queryDiv : "ALL";
+
   const [divisionContext, setDivisionContext] = useState<"FMCG" | "TRADITIONAL" | "ALL">(
     initialDivision,
   );
@@ -43,11 +44,11 @@ export function RfqForm({
   }, [quotableProducts, divisionContext]);
 
   const defaultSku = useMemo(() => {
-    if (initialSku && quotableProducts.some((p) => p.skuCode === initialSku)) {
-      return initialSku;
+    if (querySku && quotableProducts.some((p) => p.skuCode === querySku)) {
+      return querySku;
     }
     return availableProducts[0]?.skuCode ?? "";
-  }, [initialSku, quotableProducts, availableProducts]);
+  }, [querySku, quotableProducts, availableProducts]);
 
   const [buyerName, setBuyerName] = useState("");
   const [companyName, setCompanyName] = useState("");
@@ -79,6 +80,17 @@ export function RfqForm({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successState, setSuccessState] = useState<SubmitSuccessState | null>(null);
 
+  useEffect(() => {
+    if (queryDiv === "FMCG" || queryDiv === "TRADITIONAL") {
+      setDivisionContext(queryDiv);
+    }
+    if (querySku && quotableProducts.some((p) => p.skuCode === querySku)) {
+      setItems((prev) =>
+        prev.map((item, idx) => (idx === 0 ? { ...item, skuCode: querySku } : item)),
+      );
+    }
+  }, [queryDiv, querySku, quotableProducts]);
+
   function addLineItem() {
     setItems((prev) => [
       ...prev,
@@ -109,30 +121,52 @@ export function RfqForm({
     setSubmitting(true);
     setErrorMessage(null);
 
+    const payload = {
+      buyerName,
+      companyName,
+      businessEmail,
+      phoneWhatsapp,
+      destinationCountry,
+      destinationPortCity,
+      customerType,
+      tradingTerms,
+      paymentTermsChoice,
+      proposedPaymentPlan,
+      divisionContext,
+      items: items.map((item) => ({
+        ...item,
+        requestedQuantity: Number(item.requestedQuantity),
+      })),
+      additionalNotes,
+      privacyConsent,
+      companyWebsiteTrap,
+    };
+
+    if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "true") {
+      const parsed = rfqSubmissionSchema.safeParse(payload);
+      if (!parsed.success) {
+        const firstIssue = parsed.error.issues[0]?.message;
+        setErrorMessage(firstIssue ?? "Please review the highlighted fields.");
+        setSubmitting(false);
+        return;
+      }
+
+      const previewCode = `PC-RFQ-PREVIEW-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+      setSuccessState({
+        referenceCode: previewCode,
+        mode: "demo",
+        message:
+          "Static Preview Mode (GitHub Pages): All RFQ fields passed validation, but no live backend database or email relay is attached to this static preview. Please click the email button below or message +91 83170 32417 directly.",
+      });
+      setSubmitting(false);
+      return;
+    }
+
     try {
       const response = await fetch("/api/rfq", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          buyerName,
-          companyName,
-          businessEmail,
-          phoneWhatsapp,
-          destinationCountry,
-          destinationPortCity,
-          customerType,
-          tradingTerms,
-          paymentTermsChoice,
-          proposedPaymentPlan,
-          divisionContext,
-          items: items.map((item) => ({
-            ...item,
-            requestedQuantity: Number(item.requestedQuantity),
-          })),
-          additionalNotes,
-          privacyConsent,
-          companyWebsiteTrap,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = (await response.json()) as {

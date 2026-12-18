@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { SAMPLE_PRODUCTS } from "@/data/sample-products";
 import { Container } from "@/components/ui/Container";
@@ -9,16 +10,8 @@ export const metadata: Metadata = {
     "Submit a multi-product B2B quotation request to Pashupati Corp with preferred trading terms and payment plan details.",
 };
 
-interface RequestQuotePageProps {
-  searchParams: Promise<{ sku?: string; division?: string }>;
-}
-
-export default async function RequestQuotePage({ searchParams }: RequestQuotePageProps) {
-  const params = await searchParams;
+export default function RequestQuotePage() {
   const quotableProducts = SAMPLE_PRODUCTS.filter((p) => p.b2bQuotable);
-
-  const initialDivision =
-    params.division === "FMCG" || params.division === "TRADITIONAL" ? params.division : "ALL";
 
   return (
     <div className="py-14 sm:py-16">
@@ -36,11 +29,15 @@ export default async function RequestQuotePage({ searchParams }: RequestQuotePag
           </p>
         </div>
 
-        <RfqForm
-          quotableProducts={quotableProducts}
-          initialSku={params.sku ?? ""}
-          initialDivision={initialDivision}
-        />
+        <Suspense
+          fallback={
+            <div className="border border-hairline bg-ivory p-8 text-sm text-ink-muted">
+              Loading quotation form...
+            </div>
+          }
+        >
+          <RfqForm quotableProducts={quotableProducts} />
+        </Suspense>
       </Container>
     </div>
   );
