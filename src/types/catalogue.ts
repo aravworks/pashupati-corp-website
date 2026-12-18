@@ -20,6 +20,32 @@ export type MarketEligibilityStatus =
   | "RESTRICTED_NOT_PERMITTED"
   | "B2C_FUTURE_PLANNED";
 
+export type LocalityCode = "US" | "AU" | "UAE";
+export type RetailCurrency = "USD" | "AUD" | "AED";
+export type PackCount = 3 | 5 | 10;
+
+export interface LocalizedPrices {
+  USD: number;
+  AUD: number;
+  AED: number;
+}
+
+export interface B2CPackTier {
+  packCount: PackCount;
+  label: string;
+  prices: LocalizedPrices;
+}
+
+export interface B2CRetailConfig {
+  fragrances: string[];
+  packTiers: B2CPackTier[];
+  checkoutEligibility: "WAITLIST_PRELAUNCH" | "UNDER_REGULATORY_REVIEW";
+  isPlaceholderPrice: boolean;
+  netWeightNote: string;
+  shippingDisclosure: string;
+  returnsAndTaxDisclosure: string;
+}
+
 export interface ProductPricing {
   channel: "B2B_INDICATIVE";
   currency: "USD" | "AED" | "INR";
@@ -31,7 +57,7 @@ export interface ProductPricing {
 }
 
 export interface MarketEligibilityRecord {
-  market: "Middle East (GCC)" | "United States" | "Future Markets (EU/AU/AF)";
+  market: "Middle East (GCC)" | "United States" | "Australia" | "Future Markets (EU/AF)";
   status: MarketEligibilityStatus;
   notes: string;
 }
@@ -62,9 +88,10 @@ export interface ProductRecord {
     | "beverages"
     | "agarbatti"
     | "dhoop"
-    | "havan"
-    | "camphor"
-    | "ritual-cowdung"
+    | "cones"
+    | "cotton-wicks"
+    | "pooja-hamper"
+    | "havan-cakes"
     | "agricultural-soil";
   publicationStatus: PublicationStatus;
   availabilityStatus: AvailabilityStatus;
@@ -74,5 +101,6 @@ export interface ProductRecord {
   isPlaceholderSample: boolean;
   isRitualCowDung?: boolean;
   pricing: ProductPricing | null;
+  b2cRetail?: B2CRetailConfig;
   marketEligibility: MarketEligibilityRecord[];
 }

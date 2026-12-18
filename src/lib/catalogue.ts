@@ -1,5 +1,87 @@
 import { SAMPLE_PRODUCTS } from "@/data/sample-products";
-import type { ProductDivision, ProductRecord } from "@/types/catalogue";
+import type {
+  LocalityCode,
+  ProductDivision,
+  ProductRecord,
+  RetailCurrency,
+} from "@/types/catalogue";
+
+export interface LocalityMeta {
+  code: LocalityCode;
+  label: string;
+  shortLabel: string;
+  currency: RetailCurrency;
+}
+
+export const LOCALITIES: Record<LocalityCode, LocalityMeta> = {
+  US: {
+    code: "US",
+    label: "United States (USD)",
+    shortLabel: "US · USD",
+    currency: "USD",
+  },
+  AU: {
+    code: "AU",
+    label: "Australia (AUD)",
+    shortLabel: "AU · AUD",
+    currency: "AUD",
+  },
+  UAE: {
+    code: "UAE",
+    label: "UAE & Middle East (AED)",
+    shortLabel: "UAE · AED",
+    currency: "AED",
+  },
+};
+
+/**
+ * Infers visitor locality safely in the browser (works in static GitHub Pages & GCP).
+ * Defaults to US (USD) when timezone/locale does not clearly indicate Australia or Middle East.
+ */
+export function detectLocalityFromBrowser(): LocalityCode {
+  if (typeof window === "undefined") return "US";
+
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+    const langs = (navigator.languages && navigator.languages.length > 0
+      ? navigator.languages
+      : [navigator.language]
+    ).map((l) => l.toLowerCase());
+
+    if (
+      tz.startsWith("Australia/") ||
+      langs.some((l) => l.endsWith("-au") || l === "en-au")
+    ) {
+      return "AU";
+    }
+
+    if (
+      tz === "Asia/Dubai" ||
+      tz === "Asia/Muscat" ||
+      tz === "Asia/Riyadh" ||
+      tz === "Asia/Qatar" ||
+      tz === "Asia/Bahrain" ||
+      tz === "Asia/Kuwait" ||
+      langs.some((l) => l.startsWith("ar-"))
+    ) {
+      return "UAE";
+    }
+  } catch {
+    return "US";
+  }
+
+  return "US";
+}
+
+export function formatRetailPrice(amount: number, currency: RetailCurrency): string {
+  const locale =
+    currency === "AUD" ? "en-AU" : currency === "AED" ? "en-AE" : "en-US";
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 2,
+  }).format(amount);
+}
 
 /**
  * Strictly division-isolated product queries.
@@ -8,9 +90,11 @@ import type { ProductDivision, ProductRecord } from "@/types/catalogue";
 export function getProductsByDivision(division: ProductDivision): ProductRecord[] {
   const items = SAMPLE_PRODUCTS.filter((p) => p.division === division);
 
-  // Within Traditional, always keep ritual cow-dung items strictly at the end
+  // Within Traditional, keep gated Havan Cakes strictly at the end
   if (division === "TRADITIONAL") {
-    return [...items].sort((a, b) => Number(Boolean(a.isRitualCowDung)) - Number(Boolean(b.isRitualCowDung)));
+    return [...items].sort(
+      (a, b) => Number(Boolean(a.isRitualCowDung)) - Number(Boolean(b.isRitualCowDung)),
+    );
   }
 
   return items;

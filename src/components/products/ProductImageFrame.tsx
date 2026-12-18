@@ -14,10 +14,11 @@ const VARIANT_LABELS: Record<ProductRecord["imageVariant"], { title: string; mot
   biscuits: { title: "Ambient Carton Format", motif: "Division A · FMCG" },
   beverages: { title: "24-Unit Tray Format", motif: "Division A · FMCG" },
   agarbatti: { title: "Hand-Rolled Incense Box", motif: "Pashupati Corp · Pooja" },
-  dhoop: { title: "Botanical Dhoop & Cones", motif: "Pashupati Corp · Pooja" },
-  havan: { title: "Sealed Havan Samagri", motif: "Pashupati Corp · Pooja" },
-  camphor: { title: "Airtight Camphor Jar", motif: "Pashupati Corp · Pooja" },
-  "ritual-cowdung": { title: "Ritual Use · Gated Review", motif: "Admissibility Review" },
+  dhoop: { title: "Botanical Dhoop Sticks", motif: "Pashupati Corp · Pooja" },
+  cones: { title: "Aromatic Dhoop Cones", motif: "Pashupati Corp · Pooja" },
+  "cotton-wicks": { title: "Hand-Rolled Cotton Wicks", motif: "Pashupati Corp · Pooja" },
+  "pooja-hamper": { title: "Curated Pooja Gift Hamper", motif: "Pashupati Corp · Pooja" },
+  "havan-cakes": { title: "Havan Cakes · Gated Review", motif: "Admissibility Review" },
   "agricultural-soil": { title: "Soil Product · In Development", motif: "Division C · Isolated" },
 };
 
@@ -34,7 +35,7 @@ export function ProductImageFrame({
     variant === "mints" ||
     variant === "biscuits" ||
     variant === "beverages";
-  const isRestricted = variant === "ritual-cowdung" || variant === "agricultural-soil";
+  const isRestricted = variant === "havan-cakes" || variant === "agricultural-soil";
 
   const bgClass = isRestricted
     ? "bg-sand-muted/70"
