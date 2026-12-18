@@ -99,7 +99,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
             </h1>
             <p className="mt-4 text-base leading-relaxed text-charcoal">{product.description}</p>
 
-            {/* Division B supports Option A B2C/B2B interactive mode + fragrance + pack 3/5/10 */}
+            {/* Division B supports Option A B2C/B2B interactive mode + de-cluttered B2C specs */}
             {product.division === "TRADITIONAL" && product.b2cRetail ? (
               <Suspense
                 fallback={
@@ -113,142 +113,144 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                 </LocaleAndModeProvider>
               </Suspense>
             ) : (
-              <div className="mt-8 border border-hairline bg-sand/40 p-6">
-                {formattedPrice && product.b2bQuotable ? (
-                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                      <p className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
-                        Indicative B2B Pricing{" "}
-                        {product.pricing?.isPlaceholderPrice
-                          ? "(Placeholder · Updatable)"
-                          : "(Ex-India · Updatable)"}
-                      </p>
-                      <p className="mt-1 text-2xl font-semibold text-brown tabular-nums-b2b">
-                        {formattedPrice}
-                      </p>
-                      <p className="mt-1 text-xs text-ink-muted">{product.pricing?.priceNote}</p>
+              <>
+                <div className="mt-8 border border-hairline bg-sand/40 p-6">
+                  {formattedPrice && product.b2bQuotable ? (
+                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                      <div>
+                        <p className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
+                          Indicative B2B Pricing{" "}
+                          {product.pricing?.isPlaceholderPrice
+                            ? "(Placeholder · Updatable)"
+                            : "(Ex-India · Updatable)"}
+                        </p>
+                        <p className="mt-1 text-2xl font-semibold text-brown tabular-nums-b2b">
+                          {formattedPrice}
+                        </p>
+                        <p className="mt-1 text-xs text-ink-muted">{product.pricing?.priceNote}</p>
+                      </div>
+                      <Link
+                        href={`/request-a-quote?sku=${encodeURIComponent(product.skuCode)}&division=${product.division}`}
+                        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-sm bg-terracotta px-5 py-3 text-sm font-semibold text-ivory transition-colors hover:bg-terracotta-hover"
+                      >
+                        <span>Request a Quote</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
                     </div>
-                    <Link
-                      href={`/request-a-quote?sku=${encodeURIComponent(product.skuCode)}&division=${product.division}`}
-                      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-sm bg-terracotta px-5 py-3 text-sm font-semibold text-ivory transition-colors hover:bg-terracotta-hover"
-                    >
-                      <span>Request a Quote</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </div>
-                ) : (
-                  <div className="flex items-start gap-3">
-                    <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-terracotta" aria-hidden="true" />
-                    <div>
-                      <p className="text-sm font-semibold text-brown">
-                        {product.availabilityStatus === "NOT_AVAILABLE" &&
-                        product.division === "FMCG"
-                          ? "Currently Not Available — Contact Trade Desk for Exact Pricing"
-                          : "Not Currently Available for Order or Checkout"}
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                        {product.availabilityStatus === "NOT_AVAILABLE" &&
-                        product.division === "FMCG" ? (
-                          <>
-                            This item is not in active stock right now. Email{" "}
-                            <a
-                              href={`mailto:business@pashupaticorp.com?subject=${encodeURIComponent(`Availability & Price Inquiry: ${product.skuCode} (${product.name})`)}`}
-                              className="font-semibold text-brown underline underline-offset-2"
-                            >
-                              business@pashupaticorp.com
-                            </a>{" "}
-                            for restock schedules and exact tray pricing.
-                          </>
-                        ) : (
-                          "This SKU is gated pending destination regulatory permits, testing, or packaging verification."
-                        )}
-                      </p>
+                  ) : (
+                    <div className="flex items-start gap-3">
+                      <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-terracotta" aria-hidden="true" />
+                      <div>
+                        <p className="text-sm font-semibold text-brown">
+                          {product.availabilityStatus === "NOT_AVAILABLE" &&
+                          product.division === "FMCG"
+                            ? "Currently Not Available — Contact Trade Desk for Exact Pricing"
+                            : "Not Currently Available for Order or Checkout"}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                          {product.availabilityStatus === "NOT_AVAILABLE" &&
+                          product.division === "FMCG" ? (
+                            <>
+                              This item is not in active stock right now. Email{" "}
+                              <a
+                                href={`mailto:business@pashupaticorp.com?subject=${encodeURIComponent(`Availability & Price Inquiry: ${product.skuCode} (${product.name})`)}`}
+                                className="font-semibold text-brown underline underline-offset-2"
+                              >
+                                business@pashupaticorp.com
+                              </a>{" "}
+                              for restock schedules and exact tray pricing.
+                            </>
+                          ) : (
+                            "This SKU is gated pending destination regulatory permits, testing, or packaging verification."
+                          )}
+                        </p>
+                      </div>
                     </div>
+                  )}
+                </div>
+
+                {/* B2B Specifications Table (FMCG / Agricultural only) */}
+                <div className="mt-8">
+                  <h2 className="font-editorial text-2xl font-medium text-brown">
+                    Specifications &amp; Handling
+                  </h2>
+                  <dl className="mt-4 divide-y divide-hairline border-y border-hairline text-sm">
+                    <div className="grid grid-cols-3 gap-4 py-3">
+                      <dt className="font-medium text-ink-muted">Brand / Line</dt>
+                      <dd className="col-span-2 text-brown">
+                        {product.brandName}
+                        {product.manufacturerName &&
+                        product.manufacturerName !== product.brandName
+                          ? ` (${product.manufacturerName} · Traded SKU)`
+                          : ""}
+                      </dd>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4 py-3">
+                      <dt className="font-medium text-ink-muted">Category</dt>
+                      <dd className="col-span-2 text-brown">
+                        {product.category} — {product.subcategory}
+                      </dd>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4 py-3">
+                      <dt className="font-medium text-ink-muted">Intended Use</dt>
+                      <dd className="col-span-2 text-charcoal">{product.intendedUse}</dd>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4 py-3">
+                      <dt className="font-medium text-ink-muted">Pack Variant</dt>
+                      <dd className="col-span-2 text-charcoal">{product.packSize ?? "To be confirmed"}</dd>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4 py-3">
+                      <dt className="font-medium text-ink-muted">Case Pack</dt>
+                      <dd className="col-span-2 text-charcoal">{product.casePack ?? "To be confirmed"}</dd>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4 py-3">
+                      <dt className="font-medium text-ink-muted">Country of Origin</dt>
+                      <dd className="col-span-2 text-charcoal">
+                        {product.countryOfOrigin ?? "To be verified"}
+                      </dd>
+                    </div>
+                    {product.shelfLife && (
+                      <div className="grid grid-cols-3 gap-4 py-3">
+                        <dt className="font-medium text-ink-muted">Approx. Shelf Life</dt>
+                        <dd className="col-span-2 text-charcoal">{product.shelfLife}</dd>
+                      </div>
+                    )}
+                    {product.hsnCode && (
+                      <div className="grid grid-cols-3 gap-4 py-3">
+                        <dt className="font-medium text-ink-muted">HSN Code</dt>
+                        <dd className="col-span-2 font-mono text-xs text-brown">{product.hsnCode}</dd>
+                      </div>
+                    )}
+                    <div className="grid grid-cols-3 gap-4 py-3">
+                      <dt className="font-medium text-ink-muted">Export Status</dt>
+                      <dd className="col-span-2 text-charcoal">{product.exportAvailabilityNote}</dd>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4 py-3">
+                      <dt className="font-medium text-ink-muted">Documentation</dt>
+                      <dd className="col-span-2 text-charcoal">{product.documentationStatus}</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                {/* Market Eligibility */}
+                <div className="mt-8">
+                  <h2 className="font-editorial text-2xl font-medium text-brown">
+                    Market Eligibility &amp; Status
+                  </h2>
+                  <div className="mt-4 space-y-3">
+                    {product.marketEligibility.map((entry) => (
+                      <div key={entry.market} className="border border-hairline bg-ivory p-4 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-brown">{entry.market}</span>
+                          <span className="font-mono text-xs text-terracotta">{entry.status}</span>
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-ink-muted">{entry.notes}</p>
+                      </div>
+                    ))}
                   </div>
-                )}
-              </div>
+                </div>
+              </>
             )}
-
-            {/* Specifications Table */}
-            <div className="mt-8">
-              <h2 className="font-editorial text-2xl font-medium text-brown">
-                Specifications &amp; Handling
-              </h2>
-              <dl className="mt-4 divide-y divide-hairline border-y border-hairline text-sm">
-                <div className="grid grid-cols-3 gap-4 py-3">
-                  <dt className="font-medium text-ink-muted">Brand / Line</dt>
-                  <dd className="col-span-2 text-brown">
-                    {product.brandName}
-                    {product.manufacturerName &&
-                    product.manufacturerName !== product.brandName
-                      ? ` (${product.manufacturerName} · Traded SKU)`
-                      : ""}
-                  </dd>
-                </div>
-                <div className="grid grid-cols-3 gap-4 py-3">
-                  <dt className="font-medium text-ink-muted">Category</dt>
-                  <dd className="col-span-2 text-brown">
-                    {product.category} — {product.subcategory}
-                  </dd>
-                </div>
-                <div className="grid grid-cols-3 gap-4 py-3">
-                  <dt className="font-medium text-ink-muted">Intended Use</dt>
-                  <dd className="col-span-2 text-charcoal">{product.intendedUse}</dd>
-                </div>
-                <div className="grid grid-cols-3 gap-4 py-3">
-                  <dt className="font-medium text-ink-muted">Pack Variant</dt>
-                  <dd className="col-span-2 text-charcoal">{product.packSize ?? "To be confirmed"}</dd>
-                </div>
-                <div className="grid grid-cols-3 gap-4 py-3">
-                  <dt className="font-medium text-ink-muted">Case Pack</dt>
-                  <dd className="col-span-2 text-charcoal">{product.casePack ?? "To be confirmed"}</dd>
-                </div>
-                <div className="grid grid-cols-3 gap-4 py-3">
-                  <dt className="font-medium text-ink-muted">Country of Origin</dt>
-                  <dd className="col-span-2 text-charcoal">
-                    {product.countryOfOrigin ?? "To be verified"}
-                  </dd>
-                </div>
-                {product.shelfLife && (
-                  <div className="grid grid-cols-3 gap-4 py-3">
-                    <dt className="font-medium text-ink-muted">Approx. Shelf Life</dt>
-                    <dd className="col-span-2 text-charcoal">{product.shelfLife}</dd>
-                  </div>
-                )}
-                {product.hsnCode && (
-                  <div className="grid grid-cols-3 gap-4 py-3">
-                    <dt className="font-medium text-ink-muted">HSN Code</dt>
-                    <dd className="col-span-2 font-mono text-xs text-brown">{product.hsnCode}</dd>
-                  </div>
-                )}
-                <div className="grid grid-cols-3 gap-4 py-3">
-                  <dt className="font-medium text-ink-muted">Export Status</dt>
-                  <dd className="col-span-2 text-charcoal">{product.exportAvailabilityNote}</dd>
-                </div>
-                <div className="grid grid-cols-3 gap-4 py-3">
-                  <dt className="font-medium text-ink-muted">Documentation</dt>
-                  <dd className="col-span-2 text-charcoal">{product.documentationStatus}</dd>
-                </div>
-              </dl>
-            </div>
-
-            {/* Market Eligibility */}
-            <div className="mt-8">
-              <h2 className="font-editorial text-2xl font-medium text-brown">
-                Market Eligibility &amp; Status
-              </h2>
-              <div className="mt-4 space-y-3">
-                {product.marketEligibility.map((entry) => (
-                  <div key={entry.market} className="border border-hairline bg-ivory p-4 text-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-brown">{entry.market}</span>
-                      <span className="font-mono text-xs text-terracotta">{entry.status}</span>
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-ink-muted">{entry.notes}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
 
             <div className="mt-8">
               <Link
