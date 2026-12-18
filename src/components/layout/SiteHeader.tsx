@@ -21,7 +21,7 @@ export function SiteHeader() {
       <div className="hidden border-b border-hairline bg-sand/55 lg:block">
         <Container className="flex h-9 items-center justify-between text-xs text-ink-muted">
           <p className="tracking-wide">
-            B2B Export &amp; Sourcing Desk · Middle East Focus · Future US Consumer Readiness
+            Pashupati Corp · Crafted Indian Pooja Essentials &amp; International Trade
           </p>
           <div className="flex items-center gap-6">
             <a
