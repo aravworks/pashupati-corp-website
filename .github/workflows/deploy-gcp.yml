@@ -43,6 +43,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Validate GCP deployment secrets
         env:
           GCP_VM_HOST: ${{ secrets.GCP_VM_HOST }}
@@ -50,7 +53,7 @@ jobs:
           GCP_VM_SSH_KEY: ${{ secrets.GCP_VM_SSH_KEY }}
         run: |
           if [ -z "$GCP_VM_HOST" ] || [ -z "$GCP_VM_USER" ] || [ -z "$GCP_VM_SSH_KEY" ]; then
-            echo "::error::Missing required GCP deployment secrets: GCP_VM_HOST, GCP_VM_USER, or GCP_VM_SSH_KEY. See deploy/README.md."
+            echo "::error::Missing required GCP deployment secrets: GCP_VM_HOST, GCP_VM_USER, or GCP_VM_SSH_KEY."
             exit 1
           fi
 
@@ -64,24 +67,22 @@ jobs:
         run: |
           set -euo pipefail
           KEY_FILE="$RUNNER_TEMP/gcp_deploy_key"
-          trap 'rm -f "$KEY_FILE"' EXIT
-          printf '%s\n' "$GCP_VM_SSH_KEY" > "$KEY_FILE"
+          SCRIPT_FILE="$RUNNER_TEMP/remote-deploy.sh"
+          trap 'rm -f "$KEY_FILE" "$SCRIPT_FILE"' EXIT
+
+          printf '%s\n' "$GCP_VM_SSH_KEY" | tr -d '\r' > "$KEY_FILE"
           chmod 600 "$KEY_FILE"
+          tr -d '\r' < deploy/remote-deploy.sh > "$SCRIPT_FILE"
 
           mkdir -p ~/.ssh
-          ssh-keyscan -p "$GCP_VM_PORT" -H "$GCP_VM_HOST" >> ~/.ssh/known_hosts
+          ssh-keyscan -T 10 -p "$GCP_VM_PORT" -H "$GCP_VM_HOST" >> ~/.ssh/known_hosts
 
-          ssh -i "$KEY_FILE" -p "$GCP_VM_PORT" "${GCP_VM_USER}@${GCP_VM_HOST}" "
-            set -euo pipefail
-            cd '${GCP_DEPLOY_PATH}'
-            git fetch origin main
-            git reset --hard origin/main
-            docker compose -f deploy/docker-compose.yml up -d --build --remove-orphans
-            sleep 5
-            curl -fsS http://127.0.0.1:3000/api/health
-          "
-
-          rm -f "$KEY_FILE"
+          ssh -i "$KEY_FILE" -p "$GCP_VM_PORT" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=15 \
+            "${GCP_VM_USER}@${GCP_VM_HOST}" \
+            "GCP_DEPLOY_PATH='${GCP_DEPLOY_PATH}' bash -s" < "$SCRIPT_FILE"
 
   deploy-not-configured:
     name: GCP Deployment Pending Configuration
@@ -94,4 +95,4 @@ jobs:
         run: |
           echo "Build verified successfully."
           echo "GCP deployment is currently paused because repository variable GCP_DEPLOY_ENABLED is not set to 'true'."
-          echo "Configure GCP_VM_HOST, GCP_VM_USER, GCP_VM_SSH_KEY secrets and set GCP_DEPLOY_ENABLED=true per deploy/README.md."
+          echo "Configure GCP_VM_HOST, GCP_VM_USER, GCP_VM_SSH_KEY secrets and set GCP_DEPLOY_ENABLED=true."
